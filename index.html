@@ -427,6 +427,20 @@
                     </button>
                 </div>
 
+                <!-- Emotionless Mode Toggle -->
+                <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                    <div>
+                        <div class="text-sm font-bold">Emotionless mode</div>
+                        <div class="text-xs text-white/60" id="emotionless-mode-label">Off — Emojis & effects on</div>
+                    </div>
+                    <button id="emotionless-toggle-switch" role="switch" aria-checked="false"
+                        class="w-12 h-6 bg-white/20 rounded-full p-0.5 transition-colors duration-300 relative focus:outline-none cursor-pointer flex items-center">
+                        <div id="emotionless-switch-knob"
+                            class="w-5 h-5 bg-white rounded-full transition-transform duration-300 transform shadow-md">
+                        </div>
+                    </button>
+                </div>
+
                 <!-- Visualizer Sensitivity -->
                 <div class="pt-2 border-t border-white/5">
                     <div class="flex justify-between items-center text-xs mb-1">
@@ -998,6 +1012,7 @@
         let currentMonIndex = leafeonDefaultIdx >= 0 ? leafeonDefaultIdx : 0;
         let isReacting = false;
         let reactionTimeout = null;
+        let emotionlessMode = false;
         let currentVisualizerColor = "#5cd65c";
         let visualizerScale = 0.6;
 
@@ -1058,12 +1073,14 @@
                 monImg.src = clickSrc;
             }
 
-            // Bouncy reaction pop
-            monImg.classList.add('mon-react');
-            setTimeout(() => monImg.classList.remove('mon-react'), 650);
+            // Bouncy reaction pop & heart emojis (skipped in Emotionless mode)
+            if (!emotionlessMode) {
+                monImg.classList.add('mon-react');
+                setTimeout(() => monImg.classList.remove('mon-react'), 650);
 
-            // Spawn exclusively variations of heart emojis ❤️💕💖🥰😍
-            spawnHeartParticles();
+                // Spawn exclusively variations of heart emojis ❤️💕💖🥰😍
+                spawnHeartParticles();
+            }
 
             // Return to sleep after ~1.75 seconds
             reactionTimeout = setTimeout(() => {
@@ -2278,6 +2295,26 @@
                     pToggle.classList.replace('bg-emerald-500', 'bg-white/20');
                     pKnob.classList.remove('translate-x-6');
                     pLabel.textContent = "Disabled";
+                }
+            });
+
+            // Emotionless Mode Toggle
+            const eToggle = document.getElementById('emotionless-toggle-switch');
+            const eKnob = document.getElementById('emotionless-switch-knob');
+            const eLabel = document.getElementById('emotionless-mode-label');
+            eToggle.addEventListener('click', () => {
+                emotionlessMode = !emotionlessMode;
+                eToggle.setAttribute('aria-checked', String(emotionlessMode));
+                if (emotionlessMode) {
+                    eToggle.classList.replace('bg-white/20', 'bg-emerald-500');
+                    eKnob.classList.add('translate-x-6');
+                    eLabel.textContent = "On — Animation only";
+                    monImg.classList.remove('mon-react');
+                    document.getElementById('reaction-container').innerHTML = '';
+                } else {
+                    eToggle.classList.replace('bg-emerald-500', 'bg-white/20');
+                    eKnob.classList.remove('translate-x-6');
+                    eLabel.textContent = "Off — Emojis & effects on";
                 }
             });
 
